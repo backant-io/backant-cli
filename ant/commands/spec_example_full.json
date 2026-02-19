@@ -1,0 +1,64 @@
+{
+  "project": {
+    "description": "Full example spec covering every supported feature"
+  },
+  "routes": {
+    "users": {
+      "type": "GET",
+      "mock": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob",   "email": "bob@example.com"}
+      ],
+      "subroutes": {
+        "profile": {
+          "type": "GET",
+          "mock": {"id": 1, "bio": "Software engineer", "avatar": "https://example.com/avatar.jpg"}
+        },
+        "create": {
+          "type": "POST",
+          "mock": {"id": 3, "name": "Charlie", "email": "charlie@example.com"}
+        },
+        "update": {
+          "type": "PUT",
+          "mock": {"id": 1, "name": "Alice Updated"}
+        },
+        "remove": {
+          "type": "DELETE",
+          "mock": {"deleted": true, "id": 1}
+        }
+      }
+    },
+    "products": {
+      "type": "GET",
+      "mock": [
+        {"id": 1, "name": "Widget", "price": 9.99, "stock": 100},
+        {"id": 2, "name": "Gadget", "price": 29.99, "stock": 50}
+      ],
+      "subroutes": {
+        "detail": {
+          "type": "GET",
+          "mock": {"id": 1, "name": "Widget", "description": "A useful widget", "price": 9.99}
+        },
+        "create": {
+          "type": "POST",
+          "mock": {"id": 3, "name": "Gizmo", "price": 14.99, "stock": 200}
+        }
+      }
+    },
+    "orders": {
+      "type": "GET",
+      "subroutes": {
+        "items": {
+          "type": "GET"
+        },
+        "submit": {
+          "type": "POST"
+        }
+      }
+    },
+    "health": {
+      "type": "GET",
+      "mock": {"status": "ok", "uptime": 99.9}
+    }
+  }
+}
