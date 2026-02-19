@@ -1,0 +1,6 @@
+[MASTER]
+ignore-paths=test
+
+[Main]
+disable=C0116,C0115,C0114,W0511,C0103
+fail-on=E1102,E1101

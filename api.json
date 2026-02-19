@@ -1,0 +1,93 @@
+{
+  "user": {
+    "id": "some-id",
+    "name": "name",
+    "email": "some@example.com",
+    "projects" : {
+      "example-project": {
+          "id": "pj-218312041",
+          "user-id":"some-id",
+          "name":"name",
+          "subscriptionType":"free",
+          "createdAt": "18:25 30-05-2025",
+          "updatedAt": "18:25 30-05-2025",
+          "database" : {
+            "schemas": [],
+            "nodes":{},
+            "edges":{}
+          },
+          "auth":{
+            "users":{
+              "example":{
+                "uuid": "bb2b338b-7ba6-47c9-aeec-a9c63359c1e2",
+                "role": "admin",
+                "name": "example",
+                "email": "example@example.com",
+                "phone": "123456789",
+                "createdAt": "18:25 30-05-2025",
+                "lastSignIn": "18:25 30-05-2025",
+                "providers": ["google", "github", "twitter"],
+                "":""
+                }
+              },
+            "providers":{
+            },
+            "sessions":{},
+            "rate-limits":{},
+            "emails":{},
+            "redirect-urls":{},
+            "attack-protection":{}
+          },
+          "api":{
+            "route":{
+              "type":"GET",
+              "url":"some/url/context",
+              "params":[],
+              "subroute":{
+                "type":"POST",
+                "url":"some/url/context",
+                "params":[],
+                "data":{}
+              }
+            }
+
+          },
+          "connectors":{
+            "installed":{
+              "google-connector":{
+                "id": "1234",
+                "name": "google",
+                "desc": "To be added",
+                "type": "Community",
+                "data":{}
+              }
+            },
+            "all":{
+              "y-connector":{
+                "id": "1234",
+                "name": "google",
+                "desc": "To be added",
+                "type": "Official",
+                "data":{}
+              }
+            }
+          }
+      }
+    },
+    "team":{
+
+    },
+    "billing":{
+
+    },
+    "organisation":{
+
+    },
+    "deployments":{
+
+    }
+  }
+}
+
+
+

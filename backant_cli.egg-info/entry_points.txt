@@ -1,0 +1,3 @@
+[console_scripts]
+ant = ant.cli:main
+
