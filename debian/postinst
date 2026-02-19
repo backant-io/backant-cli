@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# Ensure pydantic>=2.0 is available (Ubuntu 22.04 ships pydantic 1.x)
+if ! python3 -c "import pydantic; assert int(pydantic.__version__.split('.')[0]) >= 2" 2>/dev/null; then
+    echo "Installing pydantic>=2.0..."
+    pip3 install --quiet "pydantic>=2.0" || true
+fi
+
+#DEBHELPER#
+
+exit 0

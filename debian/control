@@ -1,0 +1,16 @@
+Source: backant-cli
+Section: utils
+Priority: optional
+Maintainer: Hegler Technologies <business@hegler.tech>
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools
+Standards-Version: 4.6.0
+Homepage: https://github.com/backant/backant-cli
+Rules-Requires-Root: no
+
+Package: backant-cli
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-click
+Recommends: python3-pydantic
+Description: CLI tool to generate Flask+SQLAlchemy backend projects
+ backant-cli provides the `ant` command for scaffolding production-ready
+ Flask backend projects with Routes, Services, Repositories, and Models.
