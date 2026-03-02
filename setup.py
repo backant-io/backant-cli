@@ -2,10 +2,17 @@ from setuptools import setup, find_packages
 
 setup(
     name="backant-cli",
-    version="0.7.1",
+    version="0.7.2",
     packages=find_packages(),
     include_package_data=True,
-    install_requires=["click", "pydantic>=2.0"],
+    install_requires=["click", "pydantic>=2.0", "posthog>=3.0.0"],
+    extras_require={
+        "dev": [
+            "ruff",
+            "black",
+            "pytest",
+        ],
+    },
     entry_points={"console_scripts": ["ant=ant.cli:main"]},
     author="Pavel Hegler",
     author_email="business@hegler.tech",

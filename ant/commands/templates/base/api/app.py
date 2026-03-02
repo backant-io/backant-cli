@@ -1,7 +1,6 @@
 import signal
 from flask import Flask, jsonify
 from flask_cors import CORS
-import startup
 from startup.Alchemy import init_db, db_session
 from helper.execution_tracking.APIException import (
     APIException,

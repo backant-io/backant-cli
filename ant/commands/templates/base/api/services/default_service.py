@@ -1,5 +1,4 @@
 from repositories.default_repository import DefaultRepository, myDefaultRepository
-from helper.execution_tracking.APIException import APIException
 from helper.execution_tracking.Logger import Logger, myLogger
 
 

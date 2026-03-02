@@ -145,6 +145,25 @@ The generated project follows a structured and scalable architecture:
 └── requirements.txt
 ```
 
+## Telemetry
+
+BackAnt CLI includes **opt-in** anonymous telemetry to help us improve the tool. On first run, you'll be asked if you want to participate.
+
+### Quick Disable
+
+```bash
+# Environment variable (permanent)
+export DO_NOT_TRACK=1
+
+# Per-command flag
+ant --no-telemetry generate api my-project
+
+# View telemetry settings
+ant --privacy
+```
+
+We **never** collect file paths, project names, usernames, or any personally identifiable information. See [docs/telemetry.md](docs/telemetry.md) for full details.
+
 ## Contributing
 
 Contributions are welcome! If you have any ideas, suggestions, or bug reports, please open an issue or submit a pull request.

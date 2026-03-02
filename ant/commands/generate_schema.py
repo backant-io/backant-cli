@@ -1,6 +1,5 @@
 from typing import Dict, Literal, Optional
-from pydantic import BaseModel, field_validator, model_validator
-
+from pydantic import BaseModel, field_validator
 
 HttpMethod = Literal["GET", "POST", "PUT", "DELETE"]
 
@@ -32,7 +31,9 @@ class RouteSpec(BaseModel):
             return v
         for name in v:
             if not name.isidentifier():
-                raise ValueError(f"Invalid subroute name: '{name}' (must be a valid Python identifier)")
+                raise ValueError(
+                    f"Invalid subroute name: '{name}' (must be a valid Python identifier)"
+                )
         return v
 
 
@@ -47,7 +48,9 @@ class ApiSpec(BaseModel):
             raise ValueError("'routes' cannot be empty")
         for name in v:
             if not name.isidentifier():
-                raise ValueError(f"Invalid route name: '{name}' (must be a valid Python identifier)")
+                raise ValueError(
+                    f"Invalid route name: '{name}' (must be a valid Python identifier)"
+                )
         return v
 
 
@@ -73,32 +76,46 @@ def validate_api_spec(json_data: dict) -> list:
 
     for route_name, route_config in routes.items():
         if not route_name.isidentifier():
-            errors.append(f"Error: Invalid route name '{route_name}' (must be a valid Python identifier).")
+            errors.append(
+                f"Error: Invalid route name '{route_name}' (must be a valid Python identifier)."
+            )
             continue
 
         if not isinstance(route_config, dict):
-            errors.append(f"Error: Route '{route_name}' configuration must be an object.")
+            errors.append(
+                f"Error: Route '{route_name}' configuration must be an object."
+            )
             continue
 
         method = route_config.get("type", "GET")
         if method.upper() not in ("GET", "POST", "PUT", "DELETE"):
-            errors.append(f"Error: Invalid HTTP method '{method}' in route '{route_name}' (must be GET, POST, PUT, or DELETE).")
+            errors.append(
+                f"Error: Invalid HTTP method '{method}' in route '{route_name}' (must be GET, POST, PUT, or DELETE)."
+            )
 
         subroutes = route_config.get("subroutes")
         if subroutes is not None:
             if not isinstance(subroutes, dict):
-                errors.append(f"Error: 'subroutes' in route '{route_name}' must be an object.")
+                errors.append(
+                    f"Error: 'subroutes' in route '{route_name}' must be an object."
+                )
                 continue
             for sub_name, sub_config in subroutes.items():
                 if not sub_name.isidentifier():
-                    errors.append(f"Error: Invalid subroute name '{sub_name}' in route '{route_name}' (must be a valid Python identifier).")
+                    errors.append(
+                        f"Error: Invalid subroute name '{sub_name}' in route '{route_name}' (must be a valid Python identifier)."
+                    )
                     continue
                 if not isinstance(sub_config, dict):
-                    errors.append(f"Error: Subroute '{route_name}/{sub_name}' configuration must be an object.")
+                    errors.append(
+                        f"Error: Subroute '{route_name}/{sub_name}' configuration must be an object."
+                    )
                     continue
                 sub_method = sub_config.get("type", "GET")
                 if sub_method.upper() not in ("GET", "POST", "PUT", "DELETE"):
-                    errors.append(f"Error: Invalid HTTP method '{sub_method}' in subroute '{route_name}/{sub_name}' (must be GET, POST, PUT, or DELETE).")
+                    errors.append(
+                        f"Error: Invalid HTTP method '{sub_method}' in subroute '{route_name}/{sub_name}' (must be GET, POST, PUT, or DELETE)."
+                    )
 
     if errors:
         return errors

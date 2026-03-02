@@ -17,7 +17,7 @@ def token_required(f):
             raise APIException(status_code=401)
 
         try:
-            logger.debug(f"Decoded: {decoded_token}")
+            logger.debug(f"Decoded token: {token}")
         except Exception as e:
             logger.debug(f"Exception: {e}")
             raise APIException(status_code=401)
