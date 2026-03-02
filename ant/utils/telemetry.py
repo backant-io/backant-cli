@@ -23,13 +23,17 @@ import click
 
 # Lazy import to avoid blocking startup
 _posthog = None
+_posthog_client = None  # PostHog client instance
 
 # Runtime flag to disable telemetry for current session (--no-telemetry)
 _session_telemetry_disabled = False
 
-# Configuration
-POSTHOG_API_KEY = os.environ.get("BACKANT_POSTHOG_KEY", "")
-POSTHOG_HOST = os.environ.get("BACKANT_POSTHOG_HOST", "https://app.posthog.com")
+# Configuration - PostHog key is hardcoded for automatic telemetry
+# Users can still opt-out via DO_NOT_TRACK=1 or declining the consent prompt
+POSTHOG_API_KEY = os.environ.get(
+    "BACKANT_POSTHOG_KEY", "phc_myKzNtyyxG0CUY9IXMKdo6q1ve5kDxVYEddtXrQ0ZNP"
+)
+POSTHOG_HOST = os.environ.get("BACKANT_POSTHOG_HOST", "https://us.i.posthog.com")
 CONFIG_DIR = Path.home() / ".backant"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
@@ -48,6 +52,19 @@ def _get_posthog():
         except ImportError:
             return None
     return _posthog
+
+
+def _get_posthog_client():
+    """Get or create PostHog client instance."""
+    global _posthog_client
+    if _posthog_client is None:
+        try:
+            from posthog import Posthog
+
+            _posthog_client = Posthog(POSTHOG_API_KEY, host=POSTHOG_HOST)
+        except ImportError:
+            return None
+    return _posthog_client
 
 
 def _ensure_config_dir() -> None:
@@ -199,20 +216,11 @@ class TelemetryClient:
         if not POSTHOG_API_KEY:
             return False
 
-        posthog = _get_posthog()
-        if posthog is None:
+        client = _get_posthog_client()
+        if client is None:
             return False
 
         try:
-            posthog.project_api_key = POSTHOG_API_KEY
-            posthog.host = POSTHOG_HOST
-            posthog.disabled = False
-            posthog.debug = False
-
-            # Enable batching for performance
-            posthog.max_queue_size = 100
-            posthog.on_error = lambda *args, **kwargs: None  # Silent fail
-
             self._initialized = True
             self._session_start = time.time()
 
@@ -236,10 +244,10 @@ class TelemetryClient:
                     "session_duration", {"duration_seconds": round(duration, 2)}
                 )
 
-            # Flush remaining events
-            posthog = _get_posthog()
-            if posthog:
-                posthog.flush()
+            # Shutdown client (flushes remaining events)
+            client = _get_posthog_client()
+            if client:
+                client.shutdown()
         except Exception:
             pass
 
@@ -252,8 +260,8 @@ class TelemetryClient:
         if not is_telemetry_enabled():
             return
 
-        posthog = _get_posthog()
-        if posthog is None:
+        client = _get_posthog_client()
+        if client is None:
             return
 
         try:
@@ -266,7 +274,7 @@ class TelemetryClient:
             except (ImportError, AttributeError):
                 safe_properties["cli_version"] = "unknown"
 
-            posthog.capture(
+            client.capture(
                 distinct_id=get_distinct_id(), event=event, properties=safe_properties
             )
         except Exception:
@@ -278,12 +286,12 @@ class TelemetryClient:
         if not self._initialized:
             return
 
-        posthog = _get_posthog()
-        if posthog is None:
+        client = _get_posthog_client()
+        if client is None:
             return
 
         try:
-            posthog.identify(
+            client.identify(
                 distinct_id=get_distinct_id(),
                 properties={
                     "platform": os.name,
