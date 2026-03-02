@@ -7,6 +7,11 @@ from ant.commands import (
     templates,
 )  # Ensure 'templates' is a Python package (has __init__.py)
 from ant.utils.report_builder import ReportBuilder
+from ant.utils.telemetry import (
+    track_command_executed,
+    track_error,
+    mark_api_generated,
+)
 
 
 class APIGenerationError(Exception):
@@ -569,6 +574,9 @@ class {uic}(Base):
         with open(app_file, "w") as f:
             f.writelines(lines)
 
+    # Track successful route generation
+    track_command_executed("generate route", success=True)
+
     if rb:
         rb.dump()
     elif mock_data:
@@ -655,6 +663,9 @@ def subroute(ctx, route, subroute, method_type, mock):
     _update_route_file_with_subroute(route_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type)
     _update_service_file_with_subroute(service_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type, mock_data)
     _update_repository_file_with_subroute(repository_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type)
+
+    # Track successful subroute generation
+    track_command_executed("generate subroute", success=True)
 
     if rb:
         rb.dump()
@@ -920,6 +931,10 @@ def api(ctx, project_name, json_input, verbose, dry_run):
 
             _execute_generation_commands(project_name, commands, verbose, rb=rb)
 
+            # Track successful API generation
+            mark_api_generated()
+            track_command_executed("generate api", success=True)
+
             if rb:
                 rb.dump()
             else:
@@ -930,6 +945,8 @@ def api(ctx, project_name, json_input, verbose, dry_run):
                     click.echo(f"   Generated: {routes_count} routes, {subroutes_count} subroutes")
 
         except APIGenerationError as e:
+            track_error("APIGenerationError")
+            track_command_executed("generate api", success=False)
             msg = f"API Generation Error: {e}"
             if rb:
                 rb.log_error(msg)
@@ -938,6 +955,8 @@ def api(ctx, project_name, json_input, verbose, dry_run):
                 click.echo(msg)
             return
         except Exception as e:
+            track_error(type(e).__name__)
+            track_command_executed("generate api", success=False)
             msg = f"Unexpected error: {e}"
             if rb:
                 rb.log_error(msg)
@@ -972,6 +991,10 @@ def api(ctx, project_name, json_input, verbose, dry_run):
             return
 
         shutil.copytree(template_path, project_path)
+
+        # Track successful API generation
+        mark_api_generated()
+        track_command_executed("generate api", success=True)
 
         if rb:
             rb.start_operation(project_path)
