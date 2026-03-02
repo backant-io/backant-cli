@@ -43,6 +43,7 @@ def _get_posthog():
     if _posthog is None:
         try:
             import posthog
+
             _posthog = posthog
         except ImportError:
             return None
@@ -231,7 +232,9 @@ class TelemetryClient:
             # Track session duration
             if self._session_start > 0:
                 duration = time.time() - self._session_start
-                self.capture("session_duration", {"duration_seconds": round(duration, 2)})
+                self.capture(
+                    "session_duration", {"duration_seconds": round(duration, 2)}
+                )
 
             # Flush remaining events
             posthog = _get_posthog()
@@ -258,14 +261,13 @@ class TelemetryClient:
             # Add CLI version if available
             try:
                 from ant import __version__
+
                 safe_properties["cli_version"] = __version__
             except (ImportError, AttributeError):
                 safe_properties["cli_version"] = "unknown"
 
             posthog.capture(
-                distinct_id=get_distinct_id(),
-                event=event,
-                properties=safe_properties
+                distinct_id=get_distinct_id(), event=event, properties=safe_properties
             )
         except Exception:
             # Silent fail - never block CLI operation
@@ -285,7 +287,7 @@ class TelemetryClient:
                 distinct_id=get_distinct_id(),
                 properties={
                     "platform": os.name,
-                }
+                },
             )
         except Exception:
             pass
@@ -309,17 +311,12 @@ def track_cli_installed() -> None:
 
 def track_command_executed(command_name: str, success: bool) -> None:
     """Track command execution."""
-    track_event("command_executed", {
-        "command": command_name,
-        "success": success
-    })
+    track_event("command_executed", {"command": command_name, "success": success})
 
 
 def track_error(error_type: str) -> None:
     """Track an error occurrence (type only, no details)."""
-    track_event("error_occurred", {
-        "error_type": error_type
-    })
+    track_event("error_occurred", {"error_type": error_type})
 
 
 def initialize_telemetry() -> None:
@@ -363,6 +360,7 @@ def get_privacy_info() -> str:
 
     if config.get("consent_timestamp"):
         from datetime import datetime
+
         ts = datetime.fromtimestamp(config["consent_timestamp"])
         lines.append(f"Consent given: {ts.strftime('%Y-%m-%d %H:%M:%S')}")
 
@@ -429,6 +427,7 @@ def with_telemetry(command_name: str) -> Callable:
         def my_command():
             ...
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -452,6 +451,7 @@ def with_telemetry(command_name: str) -> Callable:
                 track_command_executed(command_name, success)
 
         return wrapper
+
     return decorator
 
 
@@ -464,6 +464,7 @@ def telemetry_group_callback(ctx: click.Context) -> None:
     if not has_consent_been_asked() and not is_session_telemetry_disabled():
         # Only prompt if running interactively (stdin is a TTY)
         import sys
+
         if sys.stdin.isatty():
             prompt_for_consent()
 

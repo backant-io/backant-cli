@@ -1,6 +1,5 @@
-from flask import Blueprint, jsonify, render_template, abort, url_for
+from flask import Blueprint, jsonify
 from services.default_service import myDefaultService
-
 
 default_bp = Blueprint("default", __name__, url_prefix="/")
 

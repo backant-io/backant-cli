@@ -3,7 +3,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, scoped_session
-from sqlalchemy.engine import make_url
 from helper.execution_tracking.Logger import myLogger
 from startup.Environment import myEnvironment
 from psycopg2.extensions import register_adapter, AsIs
@@ -37,7 +36,6 @@ register_adapter(dict, adapt_dict)
 
 
 def init_db():
-    import models.Default_model
 
     if myEnvironment.CLEAR_DB == "True":
         Base.metadata.drop_all(engine)

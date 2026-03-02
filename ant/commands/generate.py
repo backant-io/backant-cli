@@ -16,6 +16,7 @@ from ant.utils.telemetry import (
 
 class APIGenerationError(Exception):
     """Custom exception for API generation errors."""
+
     pass
 
 
@@ -40,7 +41,7 @@ def _validate_and_parse_mock_data(mock_input, rb=None):
     """Validate and parse mock data from JSON string or file path."""
     try:
         if os.path.isfile(mock_input):
-            with open(mock_input, 'r') as f:
+            with open(mock_input, "r") as f:
                 mock_data = json.load(f)
             if rb is None and not _get_report_mode():
                 click.echo(f"Successfully loaded mock data from file: {mock_input}")
@@ -75,30 +76,34 @@ def _validate_and_parse_mock_data(mock_input, rb=None):
 def _parse_api_json(json_data):
     """Parse and normalize JSON into generation commands."""
     commands = []
-    project_info = json_data.get('project', {})
-    for route_name, route_config in json_data['routes'].items():
-        commands.append({
-            'type': 'route',
-            'name': route_name.lower(),
-            'method': route_config.get('type', 'GET'),
-            'mock': route_config.get('mock')
-        })
-        subroutes = route_config.get('subroutes', {})
+    project_info = json_data.get("project", {})
+    for route_name, route_config in json_data["routes"].items():
+        commands.append(
+            {
+                "type": "route",
+                "name": route_name.lower(),
+                "method": route_config.get("type", "GET"),
+                "mock": route_config.get("mock"),
+            }
+        )
+        subroutes = route_config.get("subroutes", {})
         for subroute_name, subroute_config in subroutes.items():
-            commands.append({
-                'type': 'subroute',
-                'route': route_name.lower(),
-                'name': subroute_name.lower(),
-                'method': subroute_config.get('type', 'GET'),
-                'mock': subroute_config.get('mock')
-            })
+            commands.append(
+                {
+                    "type": "subroute",
+                    "route": route_name.lower(),
+                    "name": subroute_name.lower(),
+                    "method": subroute_config.get("type", "GET"),
+                    "mock": subroute_config.get("mock"),
+                }
+            )
     return commands, project_info
 
 
 def _generate_route_from_command(route_cmd, base_dir, verbose=False, rb=None):
     """Generate a route from a command dictionary."""
-    route_name = route_cmd['name']
-    mock_data = route_cmd.get('mock')
+    route_name = route_cmd["name"]
+    mock_data = route_cmd.get("mock")
 
     if verbose and not _get_report_mode():
         click.echo(f"Generating route: {route_name}")
@@ -107,7 +112,9 @@ def _generate_route_from_command(route_cmd, base_dir, verbose=False, rb=None):
 
     route_file = os.path.join(base_dir, f"api/routes/{route_name}_route.py")
     service_file = os.path.join(base_dir, f"api/services/{route_name}_service.py")
-    repository_file = os.path.join(base_dir, f"api/repositories/{route_name}_repository.py")
+    repository_file = os.path.join(
+        base_dir, f"api/repositories/{route_name}_repository.py"
+    )
     model_file = os.path.join(base_dir, f"api/models/{route_cap}_model.py")
     alchemy_file = os.path.join(base_dir, "api/startup/Alchemy.py")
     app_file = os.path.join(base_dir, "api/app.py")
@@ -241,13 +248,13 @@ class {route_cap}(Base):
         indentation = None
         for line in lines:
             if "import models." in line:
-                indentation = line[:len(line) - len(line.lstrip())]
+                indentation = line[: len(line) - len(line.lstrip())]
                 break
 
         if indentation is None:
             for line in lines:
                 if "def init_db():" in line:
-                    indentation = line[:len(line) - len(line.lstrip())] + "    "
+                    indentation = line[: len(line) - len(line.lstrip())] + "    "
                     break
 
         import_line = f"{indentation}import models.{route_cap}_model\n"
@@ -274,13 +281,17 @@ class {route_cap}(Base):
 
         for i, line in enumerate(lines):
             if "from dotenv import load_dotenv" in line:
-                lines.insert(i + 1, f"from routes.{route_name}_route import {route_name}_bp\n")
+                lines.insert(
+                    i + 1, f"from routes.{route_name}_route import {route_name}_bp\n"
+                )
                 break
 
         for i, line in enumerate(lines):
             if "load_dotenv()" in line:
-                indentation = line[:len(line) - len(line.lstrip())]
-                lines.insert(i + 1, f"{indentation}app.register_blueprint({route_name}_bp)\n")
+                indentation = line[: len(line) - len(line.lstrip())]
+                lines.insert(
+                    i + 1, f"{indentation}app.register_blueprint({route_name}_bp)\n"
+                )
                 break
 
         with open(app_file, "w") as f:
@@ -289,10 +300,10 @@ class {route_cap}(Base):
 
 def _generate_subroute_from_command(subroute_cmd, base_dir, verbose=False, rb=None):
     """Generate a subroute from a command dictionary."""
-    route_name = subroute_cmd['route']
-    subroute_name = subroute_cmd['name']
-    method_type = subroute_cmd['method']
-    mock_data = subroute_cmd.get('mock')
+    route_name = subroute_cmd["route"]
+    subroute_name = subroute_cmd["name"]
+    method_type = subroute_cmd["method"]
+    mock_data = subroute_cmd.get("mock")
 
     if verbose and not _get_report_mode():
         click.echo(f"Generating subroute: {route_name}/{subroute_name} ({method_type})")
@@ -301,11 +312,35 @@ def _generate_subroute_from_command(subroute_cmd, base_dir, verbose=False, rb=No
 
     route_file = os.path.join(base_dir, f"api/routes/{route_name}_route.py")
     service_file = os.path.join(base_dir, f"api/services/{route_name}_service.py")
-    repository_file = os.path.join(base_dir, f"api/repositories/{route_name}_repository.py")
+    repository_file = os.path.join(
+        base_dir, f"api/repositories/{route_name}_repository.py"
+    )
 
-    _update_route_file_with_subroute(route_file, route_name, route_cap, subroute_name, subroute_name.capitalize(), method_type)
-    _update_service_file_with_subroute(service_file, route_name, route_cap, subroute_name, subroute_name.capitalize(), method_type, mock_data)
-    _update_repository_file_with_subroute(repository_file, route_name, route_cap, subroute_name, subroute_name.capitalize(), method_type)
+    _update_route_file_with_subroute(
+        route_file,
+        route_name,
+        route_cap,
+        subroute_name,
+        subroute_name.capitalize(),
+        method_type,
+    )
+    _update_service_file_with_subroute(
+        service_file,
+        route_name,
+        route_cap,
+        subroute_name,
+        subroute_name.capitalize(),
+        method_type,
+        mock_data,
+    )
+    _update_repository_file_with_subroute(
+        repository_file,
+        route_name,
+        route_cap,
+        subroute_name,
+        subroute_name.capitalize(),
+        method_type,
+    )
 
 
 def _execute_generation_commands(project_name, commands, verbose=False, rb=None):
@@ -316,8 +351,8 @@ def _execute_generation_commands(project_name, commands, verbose=False, rb=None)
         click.echo(f"Starting API generation for project: {project_name}")
         click.echo(f"Total commands to execute: {len(commands)}")
 
-    routes = [cmd for cmd in commands if cmd['type'] == 'route']
-    subroutes = [cmd for cmd in commands if cmd['type'] == 'subroute']
+    routes = [cmd for cmd in commands if cmd["type"] == "route"]
+    subroutes = [cmd for cmd in commands if cmd["type"] == "subroute"]
 
     if verbose and not _get_report_mode():
         click.echo(f"Routes to generate: {len(routes)}")
@@ -327,13 +362,17 @@ def _execute_generation_commands(project_name, commands, verbose=False, rb=None)
         try:
             _generate_route_from_command(route_cmd, base_dir, verbose, rb=rb)
         except Exception as e:
-            raise APIGenerationError(f"Failed to generate route '{route_cmd['name']}': {e}")
+            raise APIGenerationError(
+                f"Failed to generate route '{route_cmd['name']}': {e}"
+            )
 
     for subroute_cmd in subroutes:
         try:
             _generate_subroute_from_command(subroute_cmd, base_dir, verbose, rb=rb)
         except Exception as e:
-            raise APIGenerationError(f"Failed to generate subroute '{subroute_cmd['route']}/{subroute_cmd['name']}': {e}")
+            raise APIGenerationError(
+                f"Failed to generate subroute '{subroute_cmd['route']}/{subroute_cmd['name']}': {e}"
+            )
 
     if verbose and not _get_report_mode():
         click.echo("All commands executed successfully!")
@@ -347,7 +386,10 @@ def generate():
 
 @click.command()
 @click.argument("user_input")
-@click.option("--mock", help="JSON string or path to JSON file for mock data. Examples: --mock '{\"users\":[{\"id\":1}]}' or --mock data.json")
+@click.option(
+    "--mock",
+    help='JSON string or path to JSON file for mock data. Examples: --mock \'{"users":[{"id":1}]}\' or --mock data.json',
+)
 @click.pass_context
 def route(ctx, user_input, mock):
     """Generates API route, service, repository and model.
@@ -364,7 +406,9 @@ def route(ctx, user_input, mock):
 
         ant generate route users --mock mock_data.json
     """
-    report_mode = ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    report_mode = (
+        ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    )
     rb = ReportBuilder() if report_mode else None
 
     uic = user_input.capitalize()
@@ -394,8 +438,7 @@ def route(ctx, user_input, mock):
     os.makedirs(os.path.dirname(model_file), exist_ok=True)
 
     with open(route_file, "w") as f:
-        f.write(
-            f"""from flask import Blueprint, jsonify
+        f.write(f"""from flask import Blueprint, jsonify
 from services.{uil}_service import my{uic}Service
 
 {uil}_bp = Blueprint("{uil}", __name__, url_prefix="/{uil}")
@@ -404,8 +447,7 @@ from services.{uil}_service import my{uic}Service
 def {uil}_route():
     response = my{uic}Service.get_{uil}()
     return jsonify(response)
-"""
-        )
+""")
     if rb:
         rb.log_file_creation(route_file)
 
@@ -451,8 +493,7 @@ my{uic}Service = {uic}Service(my{uic}Repository)
         rb.log_file_creation(service_file)
 
     with open(repository_file, "w") as f:
-        f.write(
-            f"""from sqlalchemy.exc import IntegrityError
+        f.write(f"""from sqlalchemy.exc import IntegrityError
 from helper.DBSession import myDB
 from helper.execution_tracking.Logger import myLogger
 from repositories.Repository import Repository
@@ -494,14 +535,12 @@ class {uic}Repository(Repository):
         return {uil}
 
 my{uic}Repository: {uic}Repository = {uic}Repository(myDB, myLogger)
-"""
-        )
+""")
     if rb:
         rb.log_file_creation(repository_file)
 
     with open(model_file, "w") as f:
-        f.write(
-            f"""from dataclasses import dataclass
+        f.write(f"""from dataclasses import dataclass
 from sqlalchemy import Column, Integer, String
 from startup.Alchemy import Base
 
@@ -511,8 +550,7 @@ class {uic}(Base):
 
     id: int = Column(Integer, primary_key=True)
     model: String = Column(String)
-"""
-        )
+""")
     if rb:
         rb.log_file_creation(model_file)
 
@@ -523,17 +561,13 @@ class {uic}(Base):
         indentation = None
         for line in lines:
             if "import models." in line:
-                indentation = line[
-                    : len(line) - len(line.lstrip())
-                ]
+                indentation = line[: len(line) - len(line.lstrip())]
                 break
 
         if indentation is None:
             for line in lines:
                 if "def init_db():" in line:
-                    indentation = (
-                        line[: len(line) - len(line.lstrip())] + "    "
-                    )
+                    indentation = line[: len(line) - len(line.lstrip())] + "    "
                     break
 
         import_line = f"{indentation}import models.{uic}_model\n"
@@ -565,9 +599,7 @@ class {uic}(Base):
 
         for i, line in enumerate(lines):
             if "load_dotenv()" in line:
-                indentation = line[
-                    : len(line) - len(line.lstrip())
-                ]
+                indentation = line[: len(line) - len(line.lstrip())]
                 lines.insert(i + 1, f"{indentation}app.register_blueprint({uil}_bp)\n")
                 break
 
@@ -592,8 +624,17 @@ class {uic}(Base):
 @click.command()
 @click.argument("route")
 @click.argument("subroute")
-@click.option("--type", "method_type", type=click.Choice(["GET", "POST"], case_sensitive=False), default="GET", help="HTTP method for the subroute (GET or POST)")
-@click.option("--mock", help="JSON string or path to JSON file for mock data. Examples: --mock '{\"users\":[{\"id\":1}]}' or --mock data.json")
+@click.option(
+    "--type",
+    "method_type",
+    type=click.Choice(["GET", "POST"], case_sensitive=False),
+    default="GET",
+    help="HTTP method for the subroute (GET or POST)",
+)
+@click.option(
+    "--mock",
+    help='JSON string or path to JSON file for mock data. Examples: --mock \'{"users":[{"id":1}]}\' or --mock data.json',
+)
 @click.pass_context
 def subroute(ctx, route, subroute, method_type, mock):
     """Generates a subroute for an existing route.
@@ -609,7 +650,9 @@ def subroute(ctx, route, subroute, method_type, mock):
 
         ant generate subroute orders items --type GET --mock items_data.json
     """
-    report_mode = ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    report_mode = (
+        ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    )
     rb = ReportBuilder() if report_mode else None
 
     mock_data = None
@@ -631,7 +674,9 @@ def subroute(ctx, route, subroute, method_type, mock):
 
     route_file = os.path.join(base_dir, f"api/routes/{route_lower}_route.py")
     service_file = os.path.join(base_dir, f"api/services/{route_lower}_service.py")
-    repository_file = os.path.join(base_dir, f"api/repositories/{route_lower}_repository.py")
+    repository_file = os.path.join(
+        base_dir, f"api/repositories/{route_lower}_repository.py"
+    )
 
     if not os.path.exists(route_file):
         msg = f"Error: Route '{route}' does not exist. Please generate the main route first using: ant generate route {route}"
@@ -660,9 +705,26 @@ def subroute(ctx, route, subroute, method_type, mock):
             click.echo(msg)
         return
 
-    _update_route_file_with_subroute(route_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type)
-    _update_service_file_with_subroute(service_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type, mock_data)
-    _update_repository_file_with_subroute(repository_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type)
+    _update_route_file_with_subroute(
+        route_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type
+    )
+    _update_service_file_with_subroute(
+        service_file,
+        route_lower,
+        route_cap,
+        subroute_lower,
+        subroute_cap,
+        method_type,
+        mock_data,
+    )
+    _update_repository_file_with_subroute(
+        repository_file,
+        route_lower,
+        route_cap,
+        subroute_lower,
+        subroute_cap,
+        method_type,
+    )
 
     # Track successful subroute generation
     track_command_executed("generate subroute", success=True)
@@ -670,19 +732,27 @@ def subroute(ctx, route, subroute, method_type, mock):
     if rb:
         rb.dump()
     elif mock_data:
-        click.echo(f"Successfully generated {method_type} subroute '{subroute}' for route '{route}' with mock data!")
+        click.echo(
+            f"Successfully generated {method_type} subroute '{subroute}' for route '{route}' with mock data!"
+        )
     else:
-        click.echo(f"Successfully generated {method_type} subroute '{subroute}' for route '{route}'!")
+        click.echo(
+            f"Successfully generated {method_type} subroute '{subroute}' for route '{route}'!"
+        )
 
 
-def _update_route_file_with_subroute(route_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type):
+def _update_route_file_with_subroute(
+    route_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type
+):
     """Update the route file to add a new subroute endpoint."""
-    with open(route_file, 'r') as f:
+    with open(route_file, "r") as f:
         content = f.read()
 
     if f"def {route_lower}_{subroute_lower}_route" in content:
         if not _get_report_mode():
-            click.echo(f"Warning: Subroute '{subroute_lower}' already exists in {route_file}")
+            click.echo(
+                f"Warning: Subroute '{subroute_lower}' already exists in {route_file}"
+            )
         return
 
     if method_type == "GET":
@@ -702,19 +772,31 @@ def {route_lower}_{subroute_lower}_route():
     return jsonify(response)
 """
 
-    with open(route_file, 'w') as f:
+    with open(route_file, "w") as f:
         f.write(content + new_route)
 
 
-def _update_service_file_with_subroute(service_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type, mock_data):
+def _update_service_file_with_subroute(
+    service_file,
+    route_lower,
+    route_cap,
+    subroute_lower,
+    subroute_cap,
+    method_type,
+    mock_data,
+):
     """Update the service file to add a new subroute method."""
-    with open(service_file, 'r') as f:
+    with open(service_file, "r") as f:
         content = f.read()
 
-    method_name = f"get_{subroute_lower}" if method_type == "GET" else f"create_{subroute_lower}"
+    method_name = (
+        f"get_{subroute_lower}" if method_type == "GET" else f"create_{subroute_lower}"
+    )
     if f"def {method_name}" in content:
         if not _get_report_mode():
-            click.echo(f"Warning: Method '{method_name}' already exists in {service_file}")
+            click.echo(
+                f"Warning: Method '{method_name}' already exists in {service_file}"
+            )
         return
 
     if method_type == "GET":
@@ -748,7 +830,7 @@ def _update_service_file_with_subroute(service_file, route_lower, route_cap, sub
         return f"Successfully created {subroute_lower} for {route_lower} with data: {{data}}"
 """
 
-    lines = content.split('\n')
+    lines = content.split("\n")
     insert_index = -1
 
     for i, line in enumerate(lines):
@@ -761,19 +843,25 @@ def _update_service_file_with_subroute(service_file, route_lower, route_cap, sub
     else:
         lines.insert(insert_index, new_method)
 
-    with open(service_file, 'w') as f:
-        f.write('\n'.join(lines))
+    with open(service_file, "w") as f:
+        f.write("\n".join(lines))
 
 
-def _update_repository_file_with_subroute(repository_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type):
+def _update_repository_file_with_subroute(
+    repository_file, route_lower, route_cap, subroute_lower, subroute_cap, method_type
+):
     """Update the repository file to add a new subroute method."""
-    with open(repository_file, 'r') as f:
+    with open(repository_file, "r") as f:
         content = f.read()
 
-    method_name = f"get_{subroute_lower}" if method_type == "GET" else f"add_{subroute_lower}"
+    method_name = (
+        f"get_{subroute_lower}" if method_type == "GET" else f"add_{subroute_lower}"
+    )
     if f"def {method_name}" in content:
         if not _get_report_mode():
-            click.echo(f"Warning: Method '{method_name}' already exists in {repository_file}")
+            click.echo(
+                f"Warning: Method '{method_name}' already exists in {repository_file}"
+            )
         return
 
     if method_type == "GET":
@@ -802,11 +890,14 @@ def _update_repository_file_with_subroute(repository_file, route_lower, route_ca
         return {route_lower}
 """
 
-    lines = content.split('\n')
+    lines = content.split("\n")
     insert_index = -1
 
     for i, line in enumerate(lines):
-        if f"my{route_cap}Repository: {route_cap}Repository = {route_cap}Repository(" in line:
+        if (
+            f"my{route_cap}Repository: {route_cap}Repository = {route_cap}Repository("
+            in line
+        ):
             insert_index = i
             break
 
@@ -815,13 +906,17 @@ def _update_repository_file_with_subroute(repository_file, route_lower, route_ca
     else:
         lines.insert(insert_index, new_method)
 
-    with open(repository_file, 'w') as f:
-        f.write('\n'.join(lines))
+    with open(repository_file, "w") as f:
+        f.write("\n".join(lines))
 
 
 @click.command()
 @click.argument("project_name")
-@click.option("--json", "json_input", help="JSON string or path to JSON file for full API generation. Examples: --json '{\"routes\":{\"users\":{\"type\":\"GET\"}}}' or --json api-spec.json")
+@click.option(
+    "--json",
+    "json_input",
+    help='JSON string or path to JSON file for full API generation. Examples: --json \'{"routes":{"users":{"type":"GET"}}}\' or --json api-spec.json',
+)
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed generation progress")
 @click.option("--dry-run", is_flag=True, help="Validate JSON without generating files")
 @click.pass_context
@@ -841,7 +936,9 @@ def api(ctx, project_name, json_input, verbose, dry_run):
 
         ant generate api test --json api.json --dry-run
     """
-    report_mode = ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    report_mode = (
+        ctx.find_root().obj.get("report", False) if ctx.find_root().obj else False
+    )
     rb = ReportBuilder() if report_mode else None
 
     if json_input:
@@ -859,6 +956,7 @@ def api(ctx, project_name, json_input, verbose, dry_run):
                 click.echo("Validating JSON schema...")
 
             from ant.commands.generate_schema import validate_api_spec
+
             validation_errors = validate_api_spec(json_data)
             if validation_errors:
                 if rb:
@@ -879,22 +977,28 @@ def api(ctx, project_name, json_input, verbose, dry_run):
             if verbose and not report_mode:
                 click.echo(f"Parsed {len(commands)} generation commands")
                 if project_info:
-                    project_desc = project_info.get('description', 'No description')
+                    project_desc = project_info.get("description", "No description")
                     click.echo(f"Project description: {project_desc}")
 
             if dry_run:
                 if not report_mode:
-                    click.echo(f"DRY RUN: Would generate project '{project_name}' with:")
-                    routes = [cmd for cmd in commands if cmd['type'] == 'route']
-                    subroutes_list = [cmd for cmd in commands if cmd['type'] == 'subroute']
+                    click.echo(
+                        f"DRY RUN: Would generate project '{project_name}' with:"
+                    )
+                    routes = [cmd for cmd in commands if cmd["type"] == "route"]
+                    subroutes_list = [
+                        cmd for cmd in commands if cmd["type"] == "subroute"
+                    ]
                     click.echo(f"   {len(routes)} main routes:")
                     for r in routes:
-                        mock_info = " (with mock data)" if r.get('mock') else ""
+                        mock_info = " (with mock data)" if r.get("mock") else ""
                         click.echo(f"      - {r['name']} ({r['method']}){mock_info}")
                     click.echo(f"   {len(subroutes_list)} subroutes:")
                     for s in subroutes_list:
-                        mock_info = " (with mock data)" if s.get('mock') else ""
-                        click.echo(f"      - {s['route']}/{s['name']} ({s['method']}){mock_info}")
+                        mock_info = " (with mock data)" if s.get("mock") else ""
+                        click.echo(
+                            f"      - {s['route']}/{s['name']} ({s['method']}){mock_info}"
+                        )
                     click.echo("Dry run completed - no files were created")
                 return
 
@@ -919,7 +1023,7 @@ def api(ctx, project_name, json_input, verbose, dry_run):
                 return
 
             if verbose and not report_mode:
-                click.echo(f"Creating base project structure...")
+                click.echo("Creating base project structure...")
 
             shutil.copytree(template_path, project_path)
 
@@ -938,11 +1042,19 @@ def api(ctx, project_name, json_input, verbose, dry_run):
             if rb:
                 rb.dump()
             else:
-                click.echo(f"Successfully generated API project '{project_name}' from JSON!")
+                click.echo(
+                    f"Successfully generated API project '{project_name}' from JSON!"
+                )
                 if len(commands) > 0:
-                    routes_count = len([cmd for cmd in commands if cmd['type'] == 'route'])
-                    subroutes_count = len([cmd for cmd in commands if cmd['type'] == 'subroute'])
-                    click.echo(f"   Generated: {routes_count} routes, {subroutes_count} subroutes")
+                    routes_count = len(
+                        [cmd for cmd in commands if cmd["type"] == "route"]
+                    )
+                    subroutes_count = len(
+                        [cmd for cmd in commands if cmd["type"] == "subroute"]
+                    )
+                    click.echo(
+                        f"   Generated: {routes_count} routes, {subroutes_count} subroutes"
+                    )
 
         except APIGenerationError as e:
             track_error("APIGenerationError")

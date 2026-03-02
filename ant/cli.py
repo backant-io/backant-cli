@@ -1,17 +1,19 @@
 import click
-import sys
-import os
 from ant.commands.generate import generate
 from ant.utils.telemetry import (
     telemetry_callback,
     privacy_callback,
     telemetry_group_callback,
-    set_session_telemetry_disabled,
 )
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
-@click.option("--report", is_flag=True, default=False, help="Output machine-readable JSON report to stdout")
+@click.option(
+    "--report",
+    is_flag=True,
+    default=False,
+    help="Output machine-readable JSON report to stdout",
+)
 @click.option(
     "--no-telemetry",
     is_flag=True,
@@ -19,7 +21,7 @@ from ant.utils.telemetry import (
     expose_value=False,
     is_eager=True,
     callback=telemetry_callback,
-    help="Disable telemetry for this session"
+    help="Disable telemetry for this session",
 )
 @click.option(
     "--privacy",
@@ -28,7 +30,7 @@ from ant.utils.telemetry import (
     expose_value=False,
     is_eager=True,
     callback=privacy_callback,
-    help="Show telemetry and privacy information"
+    help="Show telemetry and privacy information",
 )
 @click.pass_context
 def main(ctx, report):
