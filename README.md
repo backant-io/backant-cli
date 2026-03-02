@@ -1,6 +1,9 @@
-# Backant CLI
+# BackAnt CLI
 
-Backant CLI is a powerful Linux native command-line interface designed to streamline the development of Flask-based REST APIs. It automates the generation of a complete and scalable project structure, allowing developers to focus on business logic rather than boilerplate code.
+[![PyPI version](https://badge.fury.io/py/backant-cli.svg)](https://badge.fury.io/py/backant-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+BackAnt CLI is a powerful command-line interface designed to streamline the development of Flask-based REST APIs. It automates the generation of a complete and scalable project structure, allowing developers to focus on business logic rather than boilerplate code.
 
 ## Key Features
 
@@ -172,7 +175,7 @@ Contributions are welcome! If you have any ideas, suggestions, or bug reports, p
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/backant/backant-cli.git
+    git clone https://github.com/backant-io/backant-cli.git
     ```
 2.  **Create a virtual environment:**
     ```bash
@@ -189,3 +192,7 @@ Contributions are welcome! If you have any ideas, suggestions, or bug reports, p
     ```
 
 Now you can run the CLI locally using the `ant` command.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,8 +1,0 @@
-Package: ant
-Version: 0.7
-Section: utils
-Priority: optional
-Architecture: all
-Depends: python3
-Maintainer: Your Name <you@example.com>
-Description: A CLI tool for backend generation using Shiv

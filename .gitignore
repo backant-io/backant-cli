@@ -40,3 +40,13 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Ruff cache
+.ruff_cache/
+
+# Build artifacts
+deb-pkg/
+*.deb
+
+# Internal pipeline (for development)
+.pipeline/

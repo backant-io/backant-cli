@@ -19,10 +19,12 @@ setup(
     description="A CLI tool to generate backant backend projects",
     long_description=open("README.md").read(),
     long_description_content_type="text/markdown",
-    url="https://github.com/backant/backant-cli",
+    url="https://github.com/backant-io/backant-cli",
+    license="MIT",
     classifiers=[
         "Programming Language :: Python :: 3",
         "Operating System :: OS Independent",
+        "License :: OSI Approved :: MIT License",
     ],
     python_requires=">=3.6",
 )
