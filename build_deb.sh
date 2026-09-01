@@ -4,7 +4,7 @@ set -e
 
 # Configuration
 APP_NAME="ant"
-VERSION="0.7.1"
+VERSION="0.7.4"
 INSTALL_PATH="/usr/local/lib/backant"
 BIN_PATH="/usr/local/bin"
 WRAPPER_NAME="$APP_NAME"
