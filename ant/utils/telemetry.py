@@ -33,7 +33,7 @@ _session_telemetry_disabled = False
 POSTHOG_API_KEY = os.environ.get(
     "BACKANT_POSTHOG_KEY", "phc_myKzNtyyxG0CUY9IXMKdo6q1ve5kDxVYEddtXrQ0ZNP"
 )
-POSTHOG_HOST = os.environ.get("BACKANT_POSTHOG_HOST", "https://us.i.posthog.com")
+POSTHOG_HOST = os.environ.get("BACKANT_POSTHOG_HOST", "https://t.backant.io")
 CONFIG_DIR = Path.home() / ".backant"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
