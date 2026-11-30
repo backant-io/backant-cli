@@ -193,6 +193,10 @@ Contributions are welcome! If you have any ideas, suggestions, or bug reports, p
 
 Now you can run the CLI locally using the `ant` command.
 
+## Agent Office
+
+We also build [Agent Office](https://agentofficehq.com): AI employees for every department.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
